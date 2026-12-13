@@ -1029,7 +1029,7 @@
       <!-- Export Toolbar -->
       <div class="export-bar">
         <div style="font-size:0.84rem; font-weight:700; color:var(--text);">
-          تصدير كشوفات Excel (متوافقة مع العربية):
+          تصدير كشوفات الجداول (CSV — يفتح مباشرة في Excel وجميع تطبيقات الجداول):
         </div>
         <div class="export-buttons">
           <button type="button" class="btn btn-success btn-sm" id="btnExportPassed">تصدير كشف الناجح (Excel)</button>
@@ -1137,6 +1137,7 @@
 
       function loadSamples() {
         try {
+          // Clean up any legacy demo data on first run of v2 so no random samples reappear
           for (const oldKey of LEGACY_KEYS) {
             localStorage.removeItem(oldKey);
           }
@@ -1577,89 +1578,74 @@
           .replace(/'/g, "&#39;");
       }
 
+      function csvEscape(val) {
+        const str = String(val ?? "").replace(/"/g, '""');
+        return `"${str}"`;
+      }
+
       function exportToExcel(rows, fileLabel) {
         const supplierStats = computeSupplierStats();
         const today = getTodayISO();
 
-        const tableRows = rows.map((r, idx) => {
-          const statusAr =
-            r.status === "passed" ? "ناجح" :
-            r.status === "failed" ? "ساقط" : "تحت الفحص";
-          const statusColor =
-            r.status === "passed" ? "#dcfce7" :
-            r.status === "failed" ? "#fee2e2" : "#fef3c7";
-          const suppliersStr = (r.suppliers || [])
-            .map(sp => `${sp} (${supplierStats.get(sp)?.count || 1})`)
-            .join(" / ");
-          const palletsStr = (r.pallets || []).join(" ، ");
-          const days = daysBetween(r.sampleDate, r.resultDate || null);
+        const headers = [
+          "م",
+          "تاريخ سحب العينة",
+          "السوق",
+          "اسم العينة / الصنف",
+          "الموردون (عدد مرات التكرار)",
+          "أرقام البالتات",
+          "الحالة",
+          "تاريخ النتيجة",
+          "المدة بالأيام"
+        ];
 
-          return `
-            <tr>
-              <td>${idx + 1}</td>
-              <td>${escapeHtml(r.sampleDate || "")}</td>
-              <td>${escapeHtml(r.market || "")}</td>
-              <td>${escapeHtml(r.sampleName || "")}</td>
-              <td>${escapeHtml(suppliersStr)}</td>
-              <td>${escapeHtml(palletsStr)}</td>
-              <td style="background:${statusColor}; font-weight:bold;">${statusAr}</td>
-              <td>${escapeHtml(r.resultDate || "—")}</td>
-              <td>${days}</td>
-            </tr>
-          `;
-        }).join("");
+        const lines = [];
+        lines.push(csvEscape(`شركة الرائد — ${fileLabel} (تاريخ التصدير: ${today})`));
+        lines.push(headers.map(csvEscape).join(","));
 
-        const excelHtml = `
-          <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                xmlns:x="urn:schemas-microsoft-com:office:excel"
-                xmlns="http://www.w3.org/TR/REC-html40">
-          <head>
-            <meta charset="UTF-8" />
-            <style>
-              table { border-collapse: collapse; width: 100%; font-family: Cairo, Arial, sans-serif; direction: rtl; }
-              th { background: #146c43; color: #ffffff; border: 1px solid #1e293b; padding: 8px; font-weight: bold; }
-              td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
-              .title-row td { background: #eef6f1; font-size: 15px; font-weight: bold; padding: 10px; }
-              .sig-row td { background: #f8fafc; font-style: italic; font-weight: bold; color: #0e4e30; padding: 8px; }
-            </style>
-          </head>
-          <body>
-            <table>
-              <tr class="title-row">
-                <td colspan="9">شركة الرائد — ${escapeHtml(fileLabel)} (تاريخ التصدير: ${today})</td>
-              </tr>
-              <tr>
-                <th>م</th>
-                <th>تاريخ سحب العينة</th>
-                <th>السوق</th>
-                <th>اسم العينة / الصنف</th>
-                <th>الموردون (عدد مرات التكرار)</th>
-                <th>أرقام البالتات</th>
-                <th>الحالة</th>
-                <th>تاريخ النتيجة</th>
-                <th>المدة بالأيام</th>
-              </tr>
-              ${tableRows || `<tr><td colspan="9">لا توجد بيانات للتصدير</td></tr>`}
-              <tr class="sig-row">
-                <td colspan="9">تطوير وتصميم النظام: المهندس حسين — شركة الرائد</td>
-              </tr>
-            </table>
-          </body>
-          </html>
-        `;
+        if (!rows || rows.length === 0) {
+          lines.push(csvEscape("لا توجد بيانات للتصدير"));
+        } else {
+          rows.forEach((r, idx) => {
+            const statusAr =
+              r.status === "passed" ? "ناجح" :
+              r.status === "failed" ? "ساقط" : "تحت الفحص";
+            const suppliersStr = (r.suppliers || [])
+              .map(sp => `${sp} (${supplierStats.get(sp)?.count || 1})`)
+              .join(" / ");
+            const palletsStr = (r.pallets || []).join(" ، ");
+            const days = daysBetween(r.sampleDate, r.resultDate || null);
 
-        const blob = new Blob(["\ufeff" + excelHtml], {
-          type: "application/vnd.ms-excel;charset=utf-8;"
+            const rowCells = [
+              idx + 1,
+              r.sampleDate || "",
+              r.market || "",
+              r.sampleName || "",
+              suppliersStr,
+              palletsStr,
+              statusAr,
+              r.resultDate || "—",
+              days
+            ];
+            lines.push(rowCells.map(csvEscape).join(","));
+          });
+        }
+
+        lines.push(csvEscape("تطوير وتصميم النظام: المهندس حسين — شركة الرائد"));
+
+        const csvContent = lines.join("\r\n");
+        const blob = new Blob(["\ufeff" + csvContent], {
+          type: "text/csv;charset=utf-8;"
         });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `شركة_الرائد_${fileLabel}_${today}.xls`;
+        link.download = `شركة_الرائد_${fileLabel}_${today}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showToast(`تم تحميل ${fileLabel}`);
+        showToast(`تم تحميل ملف ${fileLabel} (CSV) بنجاح`);
       }
 
       // Event Listeners
@@ -1731,7 +1717,9 @@
       btnPastePallets.addEventListener("click", () => {
         const raw = prompt("الصق أرقام البالتات مفصولة بفاصلة أو مسافة أو سطر جديد:");
         if (!raw) return;
-        const parts = raw.split(/[\s,،;|\n\r\t]+/).map(x => x.trim()).filter(Boolean);
+        const parts = raw.split(/[\s,،;|
+
+	]+/).map(x => x.trim()).filter(Boolean);
         if (parts.length === 0) return;
         palletsBoxes.innerHTML = "";
         parts.forEach(p => palletsBoxes.appendChild(createPalletSlot(p)));
@@ -1962,7 +1950,8 @@
           `• ساقط: ${failed}`,
           `• تحت الفحص: ${pending}`,
           `_تطوير: المهندس حسين_`
-        ].join("\n");
+        ].join("
+");
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       });
 
@@ -1975,4 +1964,4 @@
     })();
   </script>
 </body>
-</html>
+  </html>

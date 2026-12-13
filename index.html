@@ -44,11 +44,23 @@
 
   body {
     font-family: 'Cairo', sans-serif;
-    background: var(--bg);
+    background-color: #eef4f0;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.065) 0%, transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(19, 104, 66, 0.085) 0%, transparent 42%),
+      radial-gradient(circle at 50% 90%, rgba(15, 118, 110, 0.065) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg transform='translate(38,34) rotate(-14)' opacity='0.09'%3E%3Cpath d='M16 7 C9 7 4 13 4 21 C4 30 11 38 16 43 C21 38 28 30 28 21 C28 13 23 7 16 7 Z' fill='%23dc2626'/%3E%3Cpath d='M11 7 L16 2 L21 7 L16 10 Z' fill='%2316a34a'/%3E%3Ccircle cx='12' cy='18' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='20' cy='18' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='16' cy='23' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='12' cy='28' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='20' cy='28' r='1.1' fill='%23fef08a'/%3E%3C/g%3E%3Cg transform='translate(106,96) rotate(18)' opacity='0.08'%3E%3Cpath d='M16 7 C9 7 4 13 4 21 C4 30 11 38 16 43 C21 38 28 30 28 21 C28 13 23 7 16 7 Z' fill='%23e11d48'/%3E%3Cpath d='M11 7 L16 2 L21 7 L16 10 Z' fill='%2315803d'/%3E%3Ccircle cx='12' cy='18' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='20' cy='18' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='16' cy='23' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='12' cy='28' r='1.1' fill='%23fef08a'/%3E%3Ccircle cx='20' cy='28' r='1.1' fill='%23fef08a'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
     color: var(--text);
     line-height: 1.6;
     min-height: 100vh;
     padding-bottom: 52px;
+  }
+
+  .card-box, .kpi-card, .sample-card, .site-footer {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .app-shell {
@@ -1996,7 +2008,10 @@
         });
       });
 
-      document.getElementById("btnAddExtraSup").addEventListener("click", () => addExtraSupplierInput(""));
+      document.getElementById("btnAddExtraSup").addEventListener("click", () => {
+        addExtraSupplierInput("");
+        toast("تمت إضافة خانة مورد إضافي");
+      });
       document.getElementById("btnAddPalletBox").addEventListener("click", () => {
         const b = makePalletBox("");
         palletsRow.appendChild(b);
@@ -2100,9 +2115,24 @@
 
         const psp = e.target.closest("[data-pick-supplier]");
         if (psp) {
-          fPrimarySupplier.value = psp.getAttribute("data-pick-supplier");
-          refreshRepeatWarning();
-          fPrimarySupplier.focus();
+          const pickedName = psp.getAttribute("data-pick-supplier");
+          if (!fPrimarySupplier.value.trim()) {
+            fPrimarySupplier.value = pickedName;
+            refreshRepeatWarning();
+            fPrimarySupplier.focus();
+          } else if (fPrimarySupplier.value.trim() === pickedName) {
+            fPrimarySupplier.focus();
+          } else {
+            const extraInputs = [...extraSuppliersBox.querySelectorAll(".extra-sup-field")];
+            const emptyExtra = extraInputs.find(inp => !inp.value.trim());
+            if (emptyExtra) {
+              emptyExtra.value = pickedName;
+              emptyExtra.focus();
+            } else {
+              addExtraSupplierInput(pickedName);
+            }
+          }
+          toast(`تم اختيار المورد: ${pickedName}`);
           return;
         }
 
@@ -2317,4 +2347,4 @@
     })();
   </script>
 </body>
-			  </html>
+			</html>

@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شركة الرائد - نظام متابعة وإدارة عينات الجودة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        signature: ['Aref Ruqaa', 'serif'],
+                    },
+                    boxShadow: {
+                        soft: '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+                        card: '0 2px 12px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts: Cairo & Aref Ruqaa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .font-signature {
+            font-family: 'Aref Ruqaa', serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: slideFadeIn 0.2s ease-out forwards;
+        }
+        .pallet-chip-box {
+            transition: all 0.15s ease;
+        }
+        .pallet-chip-box:focus-within {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f7f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 selection:bg-emerald-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">شركة الرائد</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            ضبط الجودة
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                        نظام متابعة وإدارة عينات الجودة بالمحطة
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openListsModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+                    <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span class="hidden sm:inline">القوائم المحفوظة</span>
+                </button>
+                <button type="button" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي"
+                    class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+                    <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- KPI Summary Strip -->
+        <section aria-label="إحصائيات العينات" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            <button type="button" onclick="setStatusFilter('all')"
+                class="text-right bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-card hover:border-slate-300 transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">إجمالي العينات</span>
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <span id="kpiTotal" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">0</span>
+                    <span id="kpiFilteredNote" class="text-[11px] font-bold text-slate-400"></span>
+                </div>
+            </button>
+
+            <button type="button" onclick="setStatusFilter('pending')"
+                class="text-right bg-white dark:bg-slate-900 rounded-2xl p-4 border border-amber-200/80 dark:border-amber-900/50 shadow-card hover:border-amber-400 transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-amber-700 dark:text-amber-300">تحت الفحص</span>
+                    <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i data-lucide="hourglass" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiPending" class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">0</span>
+                    <span id="kpiPendingPct" class="text-xs font-bold text-amber-700/75 dark:text-amber-300/75">0%</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="setStatusFilter('passed')"
+                class="text-right bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-200/80 dark:border-emerald-900/50 shadow-card hover:border-emerald-400 transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">ناجح ✓</span>
+                    <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiPassed" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">0</span>
+                    <span id="kpiPassedPct" class="text-xs font-bold text-emerald-700/75 dark:text-emerald-300/75">0%</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="setStatusFilter('failed')"
+                class="text-right bg-white dark:bg-slate-900 rounded-2xl p-4 border border-rose-200/80 dark:border-rose-900/50 shadow-card hover:border-rose-400 transition flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-rose-700 dark:text-rose-300">ساقط ✕</span>
+                    <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiFailed" class="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">0</span>
+                    <span id="kpiFailedPct" class="text-xs font-bold text-rose-700/75 dark:text-rose-300/75">0%</span>
+                </div>
+            </button>
+
+            <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 text-white rounded-2xl p-4 shadow-card flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-slate-300">معدل النجاح</span>
+                    <span class="w-8 h-8 rounded-xl bg-white/10 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpiPassRate" class="text-2xl sm:text-3xl font-black text-emerald-400">0%</span>
+                    <span class="text-[11px] text-slate-400 font-semibold">من العينات المفرزة</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Entry Card -->
+        <section aria-label="تسجيل عينة جديدة" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-900/80">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">تسجيل عينة جديدة في المحطة</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                            اختر من القوائم المحفوظة بضغطة واحدة أو أضف أسماء وموردين وبالتات متعددة بسهولة
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleFormCollapse()"
+                    class="inline-flex items-center gap-1 text-xs font-extrabold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition">
+                    <span id="formToggleLabel">إخفاء النموذج</span>
+                    <i data-lucide="chevron-up" id="formToggleIcon" class="w-4 h-4 transition-transform"></i>
+                </button>
+            </div>
+
+            <form id="sampleEntryForm" onsubmit="handleSampleSubmit(event)" class="p-5 space-y-5">
+                <!-- Row 1: Market Name, Sample Name, Sample Date -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- اسم السوق -->
+                    <div class="space-y-1.5">
+                        <label for="entryMarket" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                            اسم السوق <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="entryMarket" list="datalistMarkets" required autocomplete="off"
+                            placeholder="مثال: سوق العبور، سوق أكتوبر..."
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none transition">
+                        <datalist id="datalistMarkets"></datalist>
+                        <div id="marketQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+                    </div>
+
+                    <!-- اسم العينة -->
+                    <div class="space-y-1.5">
+                        <label for="entrySampleName" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                            اسم العينة / الصنف <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="entrySampleName" list="datalistSampleNames" required autocomplete="off"
+                            placeholder="مثال: فراولة فستيفال، برتقال فالنسيا..."
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none transition">
+                        <datalist id="datalistSampleNames"></datalist>
+                        <div id="sampleNameQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+                    </div>
+
+                    <!-- تاريخ سحب العينة (يدوي) -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="entrySampleDate" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                                تاريخ سحب العينة (يدوي) <span class="text-rose-500">*</span>
+                            </label>
+                            <button type="button" onclick="document.getElementById('entrySampleDate').value = getTodayDateStr()"
+                                class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                ضبط على اليوم
+                            </button>
+                        </div>
+                        <input type="date" id="entrySampleDate" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none transition">
+                        <p class="text-[11px] text-slate-400 font-semibold pt-0.5">
+                            يمكن اختيار أي تاريخ سابق أو حالي يدوياً
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Row 2: Suppliers & Compact Side-by-Side Pallet Boxes -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- اسم الموردين -->
+                    <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="entryPrimarySupplier" class="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i>
+                                <span>اسم الموردين (المورد الأساسي) <span class="text-rose-500">*</span></span>
+                            </label>
+                            <button type="button" onclick="addExtraSupplierBox()"
+                                class="inline-flex items-center gap-1 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition shrink-0">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>+ إضافة مورد إضافي</span>
+                            </button>
+                        </div>
+
+                        <input type="text" id="entryPrimarySupplier" list="datalistSuppliers" required autocomplete="off"
+                            oninput="refreshSupplierLiveFeedback()"
+                            placeholder="اكتب أو اختر اسم المورد الأساسي..."
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none transition">
+                        <datalist id="datalistSuppliers"></datalist>
+
+                        <div id="supplierQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+                        <!-- Extra Suppliers Container -->
+                        <div id="extraSuppliersList" class="space-y-2"></div>
+
+                        <!-- Live Repeat Supplier Feedback -->
+                        <div id="supplierLiveBox" class="hidden rounded-xl p-2.5 text-xs font-bold border"></div>
+                    </div>
+
+                    <!-- أرقام البالتات (خانات صغيرة جنب بعض) -->
+                    <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="package-check" class="w-4 h-4 text-teal-600"></i>
+                                <span>أرقام البالتات (خانات متجاورة متعددة) <span class="text-rose-500">*</span></span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="palletBoxesCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300">
+                                    1 خانة
+                                </span>
+                                <button type="button" onclick="addPalletBox('', true)"
+                                    class="inline-flex items-center gap-1 text-xs font-extrabold bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition shrink-0">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>+ إضافة بالة</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="palletBoxesContainer" class="flex flex-wrap items-center gap-2 min-h-[54px] p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">
+                            <span>
+                                اكتب رقم البالة واضغط <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Enter</kbd> أو <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">،</kbd> أو مسافة لفتح خانة مجاورة جديدة.
+                            </span>
+                            <button type="button" onclick="openBulkPalletsPrompt()" class="text-teal-700 dark:text-teal-300 font-extrabold hover:underline shrink-0">
+                                لصق عدة بالتات دفعة واحدة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Status, Manual Result Date, Notes & Submit -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-1">
+                    <div class="lg:col-span-4 space-y-1.5">
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                            حالة العينة عند التسجيل
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryStatus" value="pending" checked onchange="toggleEntryResultDateField()" class="peer sr-only">
+                                <div class="py-2 px-2 rounded-lg text-center text-xs font-extrabold text-slate-600 dark:text-slate-300 peer-checked:bg-amber-500 peer-checked:text-white transition">
+                                    تحت الفحص
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryStatus" value="passed" onchange="toggleEntryResultDateField()" class="peer sr-only">
+                                <div class="py-2 px-2 rounded-lg text-center text-xs font-extrabold text-slate-600 dark:text-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white transition">
+                                    ناجح ✓
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="entryStatus" value="failed" onchange="toggleEntryResultDateField()" class="peer sr-only">
+                                <div class="py-2 px-2 rounded-lg text-center text-xs font-extrabold text-slate-600 dark:text-slate-300 peer-checked:bg-rose-600 peer-checked:text-white transition">
+                                    ساقط ✕
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="entryResultDateGroup" class="hidden pt-1.5 flex items-center gap-2">
+                            <label for="entryResultDate" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 shrink-0">
+                                تاريخ النتيجة (يدوي):
+                            </label>
+                            <input type="date" id="entryResultDate"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-1.5">
+                        <label for="entryNotes" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                            ملاحظات الفحص / المعمل (اختياري)
+                        </label>
+                        <input type="text" id="entryNotes" autocomplete="off"
+                            placeholder="مثال: تحليل متبقيات مبيدات - عينة مجمعة - إشعار رقم..."
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 outline-none transition">
+                    </div>
+
+                    <div class="lg:col-span-3 flex flex-col gap-1.5">
+                        <button type="submit" id="submitSampleBtn"
+                            class="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-black py-3 px-5 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-square" class="w-4 h-4"></i>
+                            <span>حفظ العينة</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Search, Multi-Filters & Excel Export Toolbar -->
+        <section aria-label="البحث والفرز والتصدير" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-card p-4 sm:p-5 space-y-4">
+            <!-- Status Filter Tabs + Reset -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="setStatusFilter('all')" id="filterTab-all"
+                        class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap">
+                        الكل (<span id="tabCount-all">0</span>)
+                    </button>
+                    <button type="button" onclick="setStatusFilter('pending')" id="filterTab-pending"
+                        class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        تحت الفحص (<span id="tabCount-pending">0</span>)
+                    </button>
+                    <button type="button" onclick="setStatusFilter('passed')" id="filterTab-passed"
+                        class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        ناجح ✓ (<span id="tabCount-passed">0</span>)
+                    </button>
+                    <button type="button" onclick="setStatusFilter('failed')" id="filterTab-failed"
+                        class="status-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        ساقط ✕ (<span id="tabCount-failed">0</span>)
+                    </button>
+                </div>
+
+                <button type="button" onclick="resetFilters()" id="clearFiltersBtn"
+                    class="hidden self-start md:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>إعادة ضبط الفلاتر</span>
+                </button>
+            </div>
+
+            <!-- Excel Export Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span>تصدير كشوفات Excel (شركة الرائد • بتوقيع المهندس حسين):</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportExcel('passed')"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>تصدير الناجح فقط (<span id="excelPassedCount">0</span>)</span>
+                    </button>
+                    <button type="button" onclick="exportExcel('failed')"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>تصدير الساقط فقط (<span id="excelFailedCount">0</span>)</span>
+                    </button>
+                    <button type="button" onclick="exportExcel('filtered')"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white shadow-xs transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>تصدير المعروض / الكل (<span id="excelFilteredCount">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search & Select Filters -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchTextInput" oninput="scheduleRenderSamples()"
+                        placeholder="بحث فوري باسم العينة، الموردين، البالتة، التاريخ..."
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 pr-10 pl-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 outline-none transition">
+                </div>
+
+                <div>
+                    <select id="filterSampleName" onchange="currentPage = 1; renderSamples();"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 outline-none transition">
+                        <option value="">كل أسماء العينات</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <input type="text" id="supplierFilterQuickSearch" list="datalistSuppliers" autocomplete="off"
+                        oninput="handleSupplierQuickSearch(this.value)"
+                        placeholder="بحث سريع باسم المورد (حتى +1000 عينة)..."
+                        class="w-full rounded-xl border border-indigo-200/90 dark:border-indigo-800/70 bg-indigo-50/40 dark:bg-slate-800 px-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-600 outline-none transition">
+                    <select id="filterSupplierName" onchange="currentPage = 1; renderSamples();"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 outline-none transition">
+                        <option value="">كل الموردين</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filterMarketName" onchange="currentPage = 1; renderSamples();"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-600 outline-none transition">
+                        <option value="">كل الأسواق</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick-Jump Supplier Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                <span class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1 shrink-0">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    وصول سريع للموردين:
+                </span>
+                <div id="topSuppliersQuickChips" class="flex items-center gap-1.5"></div>
+            </div>
+
+            <!-- Date Filters: Presets + Exact Date + From/To -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0 ml-1">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        الفترة:
+                    </span>
+                    <button type="button" onclick="setDatePreset('all')" id="dateChip-all"
+                        class="date-chip px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        الكل
+                    </button>
+                    <button type="button" onclick="setDatePreset('today')" id="dateChip-today"
+                        class="date-chip px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        اليوم
+                    </button>
+                    <button type="button" onclick="setDatePreset('7days')" id="dateChip-7days"
+                        class="date-chip px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        آخر 7 أيام
+                    </button>
+                    <button type="button" onclick="setDatePreset('30days')" id="dateChip-30days"
+                        class="date-chip px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        آخر 30 يوم
+                    </button>
+                    <button type="button" onclick="setDatePreset('delayed7')" id="dateChip-delayed7"
+                        class="date-chip px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        مؤجلة +7 أيام ⏳
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="flex items-center gap-1.5 bg-emerald-50/80 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                        <span class="font-extrabold text-emerald-800 dark:text-emerald-300">بحث بتاريخ محدد:</span>
+                        <input type="date" id="filterExactDate" onchange="onExactDateChange()"
+                            class="bg-transparent font-bold text-slate-900 dark:text-white outline-none">
+                        <button type="button" onclick="clearExactDate()" title="مسح التاريخ المحدد"
+                            class="text-slate-400 hover:text-rose-600 font-black">✕</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <span class="font-bold text-slate-500 dark:text-slate-400">من تاريخ:</span>
+                        <input type="date" id="filterDateFrom" onchange="onManualDateFilterChange()"
+                            class="bg-transparent font-bold text-slate-800 dark:text-slate-100 outline-none">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <span class="font-bold text-slate-500 dark:text-slate-400">إلى تاريخ:</span>
+                        <input type="date" id="filterDateTo" onchange="onManualDateFilterChange()"
+                            class="bg-transparent font-bold text-slate-800 dark:text-slate-100 outline-none">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Supplier Filter Banner -->
+        <div id="supplierHighlightBanner" class="hidden bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-card">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">فلتر المورد النشط (أساسي أو إضافي)</div>
+                    <div id="supplierHighlightDetails" class="text-sm font-black text-slate-900 dark:text-white"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button type="button" onclick="shareCurrentSummaryWhatsapp()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span>مشاركة ملخص واتساب</span>
+                </button>
+                <button type="button" onclick="clearSupplierFilter()"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-100 transition">
+                    إلغاء فلتر المورد ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Range & Page Size Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 text-xs font-extrabold text-slate-600 dark:text-slate-300">
+            <div id="resultsRangeInfo" class="flex items-center gap-2">
+                <span>عرض 0 من 0 عينة</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="shareCurrentSummaryWhatsapp()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition">
+                    <i data-lucide="message-square-share" class="w-3.5 h-3.5"></i>
+                    <span>ملخص واتساب</span>
+                </button>
+                <label class="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl">
+                    <span>عرض في الصفحة:</span>
+                    <select id="pageSizeSelect" onchange="currentPage = 1; renderSamples();" class="bg-transparent font-black outline-none">
+                        <option value="24" selected>24 عينة</option>
+                        <option value="60">60 عينة</option>
+                        <option value="120">120 عينة</option>
+                        <option value="all">الكل</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <!-- Samples Cards Grid -->
+        <section id="samplesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></section>
+
+        <!-- Pagination Bar -->
+        <div id="paginationBar" class="hidden flex items-center justify-center gap-2 pt-2">
+            <button type="button" id="prevPageBtn" onclick="changePage(-1)"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 disabled:opacity-40 transition">
+                السابق
+            </button>
+            <span id="pageIndicatorText" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                صفحة 1 من 1
+            </span>
+            <button type="button" id="nextPageBtn" onclick="changePage(1)"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 disabled:opacity-40 transition">
+                التالي
+            </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptySamplesState" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+                <i data-lucide="inbox" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-black text-slate-800 dark:text-white">لا توجد عينات مطابقة لمعايير البحث الحالية</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto font-semibold">
+                جرّب تغيير حالة الفرز أو مسح الفلاتر أو إضافة عينة جديدة من النموذج بالأعلى.
+            </p>
+            <button type="button" onclick="resetFilters()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>عرض جميع العينات</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer with Aref Ruqaa Signature for المهندس حسين -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 mt-12 py-6 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-4 text-center">
+            <div class="inline-flex items-center gap-3.5 px-6 py-3 rounded-2xl bg-gradient-to-l from-emerald-50/90 via-amber-50/70 to-emerald-50/90 dark:from-slate-800 dark:via-emerald-950/30 dark:to-slate-800 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                <span class="w-9 h-9 rounded-xl bg-emerald-600/10 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                    <i data-lucide="feather" class="w-5 h-5"></i>
+                </span>
+                <div class="text-right">
+                    <span class="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        شركة الرائد • نظام متابعة جودة العينات
+                    </span>
+                    <div class="font-signature text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-amber-300 leading-snug">
+                        تطوير وتصميم: المهندس حسين
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold text-slate-500 dark:text-slate-400">
+                <button type="button" onclick="restoreSampleSeedData()" class="hover:text-emerald-600 underline transition">
+                    إضافة عينات تجريبية إضافية
+                </button>
+                <span>•</span>
+                <button type="button" onclick="seedThousandSupplierSamples()" class="hover:text-indigo-600 underline transition">
+                    اختبار 1,000 عينة لمورد واحد
+                </button>
+                <span>•</span>
+                <button type="button" onclick="clearAllStoredSamples()" class="hover:text-rose-600 underline transition">
+                    مسح جميع العينات المسجلة
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Edit Sample -->
+    <div id="editSampleModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-card">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="font-black text-base">تعديل بيانات وتواريخ العينة</h3>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="editSampleForm" onsubmit="saveEditedSample(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="editSampleId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">اسم السوق *</label>
+                        <input type="text" id="editMarket" list="datalistMarkets" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">اسم العينة / الصنف *</label>
+                        <input type="text" id="editSampleName" list="datalistSampleNames" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">المورد الأساسي *</label>
+                        <input type="text" id="editPrimarySupplier" list="datalistSuppliers" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">موردين إضافيين (افصل بفاصلة أو +)</label>
+                        <input type="text" id="editExtraSuppliers" list="datalistSuppliers"
+                            placeholder="مثال: مورد ٢ ، مورد ٣"
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">أرقام البالتات *</label>
+                    <input type="text" id="editPallets" required
+                        placeholder="مثال: 101 ، 102 ، 103"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">حالة العينة</label>
+                        <select id="editStatus" onchange="toggleEditResultDateVisibility()"
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                            <option value="pending">تحت الفحص</option>
+                            <option value="passed">ناجح ✓</option>
+                            <option value="failed">ساقط ✕</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">تاريخ السحب (يدوي)</label>
+                        <input type="date" id="editSampleDate" required
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                    <div id="editResultDateWrapper">
+                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">تاريخ النتيجة (يدوي)</label>
+                        <input type="date" id="editResultDate"
+                            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">ملاحظات</label>
+                    <input type="text" id="editNotes"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="closeEditModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        إلغاء
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+                        حفظ التعديلات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Result Date Stamp -->
+    <div id="resultStampModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 animate-card">
+            <div class="flex items-center justify-between">
+                <h3 id="resultStampTitle" class="font-black text-base text-slate-900 dark:text-white">اعتماد نتيجة العينة</h3>
+                <button type="button" onclick="closeResultStampModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="resultStampSubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+            <div class="space-y-1.5">
+                <label for="resultStampDateInput" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                    تاريخ ظهور النتيجة (يمكن تعديله يدوياً):
+                </label>
+                <input type="date" id="resultStampDateInput"
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-600">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResultStampModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    إلغاء
+                </button>
+                <button type="button" id="confirmResultStampBtn"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold text-white shadow-xs transition">
+                    تأكيد النتيجة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Supplier History -->
+    <div id="supplierHistoryModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-card">
+            <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="supplierHistoryTitle" class="font-black text-base">سجل المورد</h3>
+                    <p id="supplierHistoryMeta" class="text-xs text-indigo-200 font-semibold"></p>
+                </div>
+                <button type="button" onclick="closeSupplierHistoryModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-indigo-200 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="supplierHistoryBody" class="p-4 overflow-y-auto space-y-2.5 text-sm"></div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <button type="button" id="supplierHistoryFilterBtn"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                    <span>عرض عينات هذا المورد في الصفحة</span>
+                </button>
+                <button type="button" onclick="closeSupplierHistoryModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Saved Lists -->
+    <div id="savedListsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-card">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bookmark-check" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="font-black text-base">القوائم المحفوظة للكتابة السريعة</h3>
+                </div>
+                <button type="button" onclick="closeListsModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-5 text-sm">
+                <div>
+                    <h4 class="font-extrabold text-slate-800 dark:text-white mb-2">الأسواق المحفوظة</h4>
+                    <div id="savedMarketsChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-slate-800 dark:text-white mb-2">أسماء العينات المحفوظة</h4>
+                    <div id="savedSampleNamesChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-slate-800 dark:text-white mb-2">أسماء الموردين المحفوظة</h4>
+                    <div id="savedSuppliersChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+                <button type="button" onclick="closeListsModal()"
+                    class="px-5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-900 text-white">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmDialog" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 animate-card">
+            <div class="flex items-center gap-2.5 text-rose-600">
+                <div class="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirmDialogTitle" class="font-black text-base text-slate-900 dark:text-white">تأكيد</h3>
+            </div>
+            <p id="confirmDialogText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-semibold leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmDialog()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    إلغاء
+                </button>
+                <button type="button" id="confirmDialogOkBtn"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white">
+                    تأكيد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. Storage Keys & Default Seed Data
+        // =====================================================================
+        const KEYS = {
+            SAMPLES: 'alraed_qc_v4_samples',
+            MARKETS: 'alraed_qc_v4_markets',
+            SAMPLE_NAMES: 'alraed_qc_v4_sample_names',
+            SUPPLIERS: 'alraed_qc_v4_suppliers',
+            THEME: 'alraed_qc_v4_theme',
+        };
+
+        const SEED_MARKETS = ['سوق العبور', 'سوق أكتوبر', 'سوق السادات', 'سوق الإسكندرية', 'سوق المنوفية'];
+        const SEED_SAMPLE_NAMES = ['فراولة فستيفال', 'فراولة سويت تشارلي', 'برتقال فالنسيا', 'مانجو كيت', 'طماطم', 'بطاطس سبونتا'];
+        const SEED_SUPPLIERS = [
+            'مزارع النيل للفراولة',
+            'الحاج محمود العبد',
+            'شركة الدلتا للتبريد والتصدير',
+            'مزرعة الصفا - السادات',
+            'مزارع المنوفية الحديثة'
+        ];
+
+        let samples = [];
+        let marketsList = [];
+        let sampleNamesList = [];
+        let suppliersList = [];
+
+        let activeStatusFilter = 'all';
+        let activeDatePreset = 'all';
+        let formCollapsed = false;
+        let palletBoxCounter = 0;
+        let extraSupplierCounter = 0;
+        let currentPage = 1;
+        let searchDebounceTimer = null;
+        let pendingResultStamp = { sampleId: null, status: null };
+        let confirmCallback = null;
+
+        // =====================================================================
+        // 2. Initialization & Theme
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadStore();
+            document.getElementById('entrySampleDate').value = getTodayDateStr();
+            document.getElementById('entryResultDate').value = getTodayDateStr();
+            resetPalletBoxes(['']);
+            rebuildSuggestionsAndFilters();
+            setDatePreset('all', false);
+            setStatusFilter('all');
+            lucide.createIcons();
+        });
+
+        function initTheme() {
+            const saved = localStorage.getItem(KEYS.THEME);
+            const isDark = saved === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            syncThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(KEYS.THEME, isDark ? 'dark' : 'light');
+            syncThemeIcon(isDark);
+        }
+
+        function syncThemeIcon(isDark) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+        }
+
+        function getTodayDateStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function daysAgoDateStr(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            return d.toISOString().split('T')[0];
+        }
+
+        function normalizeText(str) {
+            return String(str || '').trim().replace(/\s+/g, ' ');
+        }
+
+        function createSeedSamples() {
+            return [
+                {
+                    id: 'SMP-4006',
+                    market: 'سوق العبور',
+                    sampleName: 'فراولة فستيفال',
+                    primarySupplier: 'مزارع النيل للفراولة',
+                    extraSuppliers: ['شركة الدلتا للتبريد والتصدير'],
+                    pallets: ['101', '102', '103', '104'],
+                    sampleDate: daysAgoDateStr(2),
+                    status: 'pending',
+                    resultDate: null,
+                    notes: 'فرز أول محطة - انتظار نتيجة متبقيات المعمل'
+                },
+                {
+                    id: 'SMP-4005',
+                    market: 'سوق أكتوبر',
+                    sampleName: 'فراولة سويت تشارلي',
+                    primarySupplier: 'مزارع النيل للفراولة',
+                    extraSuppliers: [],
+                    pallets: ['205', '206', '207'],
+                    sampleDate: daysAgoDateStr(10),
+                    status: 'passed',
+                    resultDate: daysAgoDateStr(1),
+                    notes: 'مطابقة للمواصفات التصديرية - ناجحة بعد 9 أيام'
+                },
+                {
+                    id: 'SMP-4004',
+                    market: 'سوق السادات',
+                    sampleName: 'برتقال فالنسيا',
+                    primarySupplier: 'الحاج محمود العبد',
+                    extraSuppliers: ['مزرعة الصفا - السادات'],
+                    pallets: ['310', '311', '312'],
+                    sampleDate: daysAgoDateStr(16),
+                    status: 'failed',
+                    resultDate: daysAgoDateStr(3),
+                    notes: 'ساقط - تجاوز الحد المسموح للفحص'
+                },
+                {
+                    id: 'SMP-4003',
+                    market: 'سوق العبور',
+                    sampleName: 'فراولة فستيفال',
+                    primarySupplier: 'مزارع النيل للفراولة',
+                    extraSuppliers: ['الحاج محمود العبد'],
+                    pallets: ['401', '402'],
+                    sampleDate: daysAgoDateStr(28),
+                    status: 'passed',
+                    resultDate: daysAgoDateStr(2),
+                    notes: 'ظهرت النتيجة بعد قرابة شهر - ناجحة ومعتمدة'
+                },
+                {
+                    id: 'SMP-4002',
+                    market: 'سوق الإسكندرية',
+                    sampleName: 'مانجو كيت',
+                    primarySupplier: 'شركة الدلتا للتبريد والتصدير',
+                    extraSuppliers: [],
+                    pallets: ['512', '513'],
+                    sampleDate: daysAgoDateStr(8),
+                    status: 'pending',
+                    resultDate: null,
+                    notes: 'مؤجلة منذ أكثر من أسبوع - قيد الفحص'
+                },
+                {
+                    id: 'SMP-4001',
+                    market: 'سوق المنوفية',
+                    sampleName: 'بطاطس سبونتا',
+                    primarySupplier: 'مزارع المنوفية الحديثة',
+                    extraSuppliers: ['مزرعة الصفا - السادات'],
+                    pallets: ['620', '621', '622', '623'],
+                    sampleDate: daysAgoDateStr(14),
+                    status: 'passed',
+                    resultDate: daysAgoDateStr(5),
+                    notes: 'مقبولة للتعبئة بالمحطة'
+                }
+            ];
+        }
+
+        function loadStore() {
+            try {
+                marketsList = JSON.parse(localStorage.getItem(KEYS.MARKETS)) || [...SEED_MARKETS];
+                sampleNamesList = JSON.parse(localStorage.getItem(KEYS.SAMPLE_NAMES)) || [...SEED_SAMPLE_NAMES];
+                suppliersList = JSON.parse(localStorage.getItem(KEYS.SUPPLIERS)) || [...SEED_SUPPLIERS];
+
+                const storedSamples = localStorage.getItem(KEYS.SAMPLES);
+                if (storedSamples === null) {
+                    samples = createSeedSamples();
+                    saveStore();
+                } else {
+                    const parsed = JSON.parse(storedSamples) || [];
+                    samples = parsed.map(item => ({
+                        ...item,
+                        primarySupplier: normalizeText(item.primarySupplier || item.supplier || ''),
+                        extraSuppliers: Array.isArray(item.extraSuppliers) ? item.extraSuppliers.map(normalizeText).filter(Boolean) : [],
+                        pallets: Array.isArray(item.pallets) && item.pallets.length > 0
+                            ? item.pallets.map(p => String(p).trim()).filter(Boolean)
+                            : parsePalletString(item.pallet || '')
+                    }));
+                    if (samples.length === 0) {
+                        samples = createSeedSamples();
+                        saveStore();
+                    }
+                }
+            } catch (e) {
+                marketsList = [...SEED_MARKETS];
+                sampleNamesList = [...SEED_SAMPLE_NAMES];
+                suppliersList = [...SEED_SUPPLIERS];
+                samples = createSeedSamples();
+            }
+        }
+
+        function saveStore() {
+            try {
+                localStorage.setItem(KEYS.SAMPLES, JSON.stringify(samples));
+                localStorage.setItem(KEYS.MARKETS, JSON.stringify(marketsList));
+                localStorage.setItem(KEYS.SAMPLE_NAMES, JSON.stringify(sampleNamesList));
+                localStorage.setItem(KEYS.SUPPLIERS, JSON.stringify(suppliersList));
+            } catch (err) {
+                showToast('تعذر حفظ البيانات في التخزين المحلي، يُنصح بتصدير نسخة Excel', 'error');
+            }
+        }
+
+        // =====================================================================
+        // 3. Compact Side-by-Side Pallet Boxes
+        // =====================================================================
+        function parsePalletString(raw) {
+            return String(raw || '')
+                .split(/[\s,،؛+|/\\-]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+
+        function resetPalletBoxes(initialValues = ['']) {
+            const container = document.getElementById('palletBoxesContainer');
+            container.innerHTML = '';
+            palletBoxCounter = 0;
+            const list = initialValues.length ? initialValues : [''];
+            list.forEach((val, idx) => addPalletBox(val, idx === list.length - 1 && val !== ''));
+            updatePalletBoxesBadge();
+        }
+
+        function addPalletBox(prefill = '', shouldFocus = false) {
+            palletBoxCounter++;
+            const boxId = `palletBoxItem_${palletBoxCounter}`;
+            const inputId = `palletBoxInput_${palletBoxCounter}`;
+            const container = document.getElementById('palletBoxesContainer');
+
+            const wrapper = document.createElement('div');
+            wrapper.id = boxId;
+            wrapper.className = 'pallet-chip-box inline-flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-2 py-1 gap-1 animate-card';
+            wrapper.innerHTML = `
+                <span class="text-[10px] font-black text-teal-700 dark:text-teal-400 select-none">#</span>
+                <input type="text" id="${inputId}" inputmode="numeric" autocomplete="off"
+                    value="${escapeAttr(prefill)}"
+                    placeholder="بالة"
+                    oninput="handlePalletBoxInput(this)"
+                    onkeydown="handlePalletBoxKeydown(event, '${boxId}', this)"
+                    onpaste="handlePalletBoxPaste(event, this)"
+                    class="pallet-box-field w-16 sm:w-20 bg-transparent text-xs sm:text-sm font-black text-slate-900 dark:text-white text-center outline-none">
+                <button type="button" onclick="removePalletBox('${boxId}')" title="حذف خانة البالة"
+                    class="text-slate-400 hover:text-rose-600 rounded-md p-0.5 transition">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+            container.appendChild(wrapper);
+            lucide.createIcons();
+            updatePalletBoxesBadge();
+
+            if (shouldFocus) {
+                const inp = document.getElementById(inputId);
+                if (inp) inp.focus();
+            }
+        }
+
+        function removePalletBox(boxId) {
+            const container = document.getElementById('palletBoxesContainer');
+            const el = document.getElementById(boxId);
+            if (!el) return;
+            el.remove();
+            if (container.querySelectorAll('.pallet-box-field').length === 0) {
+                addPalletBox('', true);
+            }
+            updatePalletBoxesBadge();
+        }
+
+        function handlePalletBoxInput(inputEl) {
+            if (/[,،\s]+$/.test(inputEl.value)) {
+                const parts = parsePalletString(inputEl.value);
+                inputEl.value = parts[0] || '';
+                if (parts.length > 1) {
+                    parts.slice(1).forEach(p => addPalletBox(p, false));
+                }
+                addPalletBox('', true);
+            }
+            updatePalletBoxesBadge();
+        }
+
+        function handlePalletBoxKeydown(event, boxId, inputEl) {
+            if (event.key === 'Enter' || event.key === ',' || event.key === '،') {
+                event.preventDefault();
+                inputEl.value = inputEl.value.trim();
+                addPalletBox('', true);
+                updatePalletBoxesBadge();
+            } else if (event.key === 'Backspace' && inputEl.value === '') {
+                const allBoxes = Array.from(document.querySelectorAll('#palletBoxesContainer > div'));
+                if (allBoxes.length > 1) {
+                    event.preventDefault();
+                    const idx = allBoxes.findIndex(b => b.id === boxId);
+                    elRemoveAndFocusPrev(allBoxes, idx);
+                }
+            }
+        }
+
+        function elRemoveAndFocusPrev(allBoxes, idx) {
+            const target = allBoxes[idx];
+            if (!target) return;
+            target.remove();
+            const remaining = document.querySelectorAll('.pallet-box-field');
+            if (remaining.length > 0) {
+                const focusIdx = Math.max(0, Math.min(idx - 1, remaining.length - 1));
+                remaining[focusIdx].focus();
+            } else {
+                addPalletBox('', true);
+            }
+            updatePalletBoxesBadge();
+        }
+
+        function handlePalletBoxPaste(event, inputEl) {
+            const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+            const tokens = parsePalletString(pasted);
+            if (tokens.length > 1) {
+                event.preventDefault();
+                inputEl.value = tokens[0];
+                tokens.slice(1).forEach(t => addPalletBox(t, false));
+                addPalletBox('', true);
+                updatePalletBoxesBadge();
+                showToast(`تمت إضافة ${tokens.length} أرقام بالتات في خانات متجاورة`, 'info');
+            }
+        }
+
+        function openBulkPalletsPrompt() {
+            const raw = window.prompt('اكتب أو الصق أرقام البالتات مفصولة بمسافة أو فاصلة (مثال: 101 102 103 104):');
+            if (!raw) return;
+            const tokens = parsePalletString(raw);
+            if (!tokens.length) return;
+            const existing = collectFormPallets();
+            const merged = [...existing, ...tokens];
+            resetPalletBoxes(merged);
+            showToast(`تم تجهيز ${merged.length} خانة بالة`, 'success');
+        }
+
+        function collectFormPallets() {
+            const values = Array.from(document.querySelectorAll('.pallet-box-field'))
+                .map(el => el.value.trim())
+                .filter(Boolean);
+            return [...new Set(values)];
+        }
+
+        function updatePalletBoxesBadge() {
+            const fields = document.querySelectorAll('.pallet-box-field');
+            const filled = collectFormPallets().length;
+            const badge = document.getElementById('palletBoxesCountBadge');
+            if (badge) {
+                badge.textContent = filled > 0 ? `${filled} بالة (${fields.length} خانة)` : `${fields.length} خانة`;
+            }
+        }
+
+        // =====================================================================
+        // 4. Multiple Suppliers & Repeat Supplier Intelligence
+        // =====================================================================
+        function addExtraSupplierBox(prefill = '') {
+            extraSupplierCounter++;
+            const rowId = `extraSupRow_${extraSupplierCounter}`;
+            const container = document.getElementById('extraSuppliersList');
+
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = 'flex items-center gap-2 animate-card';
+            div.innerHTML = `
+                <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-2 rounded-xl shrink-0">
+                    مورد إضافي
+                </span>
+                <input type="text" list="datalistSuppliers" autocomplete="off"
+                    value="${escapeAttr(prefill)}"
+                    oninput="refreshSupplierLiveFeedback()"
+                    placeholder="اسم مورد إضافي..."
+                    class="extra-supplier-field flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:border-emerald-600 outline-none">
+                <button type="button" onclick="removeExtraSupplierBox('${rowId}')" title="حذف المورد الإضافي"
+                    class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            refreshSupplierLiveFeedback();
+        }
+
+        function removeExtraSupplierBox(rowId) {
+            const el = document.getElementById(rowId);
+            if (el) el.remove();
+            refreshSupplierLiveFeedback();
+        }
+
+        function getAllSuppliersForSample(sample) {
+            const list = [];
+            if (sample.primarySupplier) list.push(normalizeText(sample.primarySupplier));
+            if (Array.isArray(sample.extraSuppliers)) {
+                sample.extraSuppliers.forEach(sp => {
+                    const clean = normalizeText(sp);
+                    if (clean && !list.includes(clean)) list.push(clean);
+                });
+            }
+            return list;
+        }
+
+        function computeSupplierCounts() {
+            const counts = {};
+            samples.forEach(s => {
+                getAllSuppliersForSample(s).forEach(sp => {
+                    counts[sp] = (counts[sp] || 0) + 1;
+                });
+            });
+            return counts;
+        }
+
+        function refreshSupplierLiveFeedback() {
+            const box = document.getElementById('supplierLiveBox');
+            if (!box) return;
+
+            const primaryVal = normalizeText(document.getElementById('entryPrimarySupplier').value);
+            const extraVals = Array.from(document.querySelectorAll('.extra-supplier-field'))
+                .map(el => normalizeText(el.value))
+                .filter(Boolean);
+
+            const activeNames = [...new Set([primaryVal, ...extraVals].filter(Boolean))];
+            if (!activeNames.length) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const lines = activeNames.map(name => {
+                const matching = samples.filter(s => getAllSuppliersForSample(s).includes(name));
+                if (!matching.length) {
+                    return `<div class="text-emerald-800 dark:text-emerald-300">• <strong>${escapeHtml(name)}</strong>: تسجيل جديد لأول مرة</div>`;
+                }
+                const pCount = matching.filter(s => s.status === 'passed').length;
+                const fCount = matching.filter(s => s.status === 'failed').length;
+                const wCount = matching.filter(s => s.status === 'pending').length;
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-indigo-950 dark:text-indigo-200">
+                        <span>
+                            • <strong>${escapeHtml(name)}</strong> — <span class="underline">مورد متكرر</span>:
+                            <strong>${matching.length}</strong> عينة سابقة
+                            (<span class="text-emerald-700 dark:text-emerald-400">ناجح ${pCount}</span> •
+                             <span class="text-rose-700 dark:text-rose-400">ساقط ${fCount}</span> •
+                             <span class="text-amber-700 dark:text-amber-400">تحت الفحص ${wCount}</span>)
+                        </span>
+                        <button type="button" onclick="openSupplierHistoryModal('${escapeHtml(name)}')"
+                            class="text-[11px] font-black text-indigo-700 dark:text-indigo-300 hover:underline">
+                            عرض السجل
+                        </button>
+                    </div>
+                `;
+            });
+
+            box.className = 'rounded-xl p-2.5 text-xs font-bold border bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800 space-y-1.5';
+            box.innerHTML = lines.join('');
+            box.classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 5. Suggestions & Dropdowns
+        // =====================================================================
+        function pushUnique(arr, val) {
+            const clean = normalizeText(val);
+            if (!clean) return;
+            if (!arr.some(item => normalizeText(item) === clean)) {
+                arr.unshift(clean);
+            }
+        }
+
+        function rebuildSuggestionsAndFilters() {
+            fillDatalist('datalistMarkets', marketsList);
+            fillDatalist('datalistSampleNames', sampleNamesList);
+            fillDatalist('datalistSuppliers', suppliersList);
+
+            renderQuickChips('marketQuickChips', marketsList.slice(0, 6), 'entryMarket', false);
+            renderQuickChips('sampleNameQuickChips', sampleNamesList.slice(0, 6), 'entrySampleName', false);
+            renderQuickChips('supplierQuickChips', suppliersList.slice(0, 6), 'entryPrimarySupplier', true);
+
+            populateSampleFilterSelect();
+            populateSupplierFilterSelect();
+            populateMarketFilterSelect();
+        }
+
+        function fillDatalist(id, items) {
+            const dl = document.getElementById(id);
+            if (!dl) return;
+            dl.innerHTML = items.map(item => `<option value="${escapeAttr(item)}"></option>`).join('');
+        }
+
+        function renderQuickChips(containerId, items, targetInputId, triggerSupplierFeedback) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = items.map(item => `
+                <button type="button" onclick="applyQuickChip('${targetInputId}', '${escapeHtml(item)}', ${triggerSupplierFeedback})"
+                    class="text-[11px] font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 px-2.5 py-0.5 rounded-full whitespace-nowrap transition shrink-0">
+                    ${escapeHtml(item)}
+                </button>
+            `).join('');
+        }
+
+        function applyQuickChip(inputId, value, triggerSupplierFeedback) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            inp.value = value;
+            inp.focus();
+            if (triggerSupplierFeedback) {
+                refreshSupplierLiveFeedback();
+            }
+        }
+
+        function populateSampleFilterSelect() {
+            const select = document.getElementById('filterSampleName');
+            const prevVal = select.value;
+            const counts = {};
+            samples.forEach(s => {
+                const name = normalizeText(s.sampleName);
+                if (name) counts[name] = (counts[name] || 0) + 1;
+            });
+
+            const names = [...new Set([...sampleNamesList, ...Object.keys(counts)])]
+                .sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+
+            select.innerHTML = `<option value="">كل أسماء العينات (${names.length})</option>` +
+                names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)} (${counts[name] || 0})</option>`).join('');
+            select.value = prevVal;
+        }
+
+        function populateSupplierFilterSelect() {
+            const select = document.getElementById('filterSupplierName');
+            const prevVal = select.value;
+            const counts = computeSupplierCounts();
+
+            const sortedSuppliers = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+            select.innerHTML = `<option value="">كل الموردين (${sortedSuppliers.length})</option>` +
+                sortedSuppliers.map(sp => {
+                    const c = counts[sp];
+                    const tag = c > 1 ? `متكرر • ${c} عينة` : `عينة واحدة`;
+                    return `<option value="${escapeHtml(sp)}">${escapeHtml(sp)} — ${tag}</option>`;
+                }).join('');
+            select.value = prevVal;
+
+            const chipsWrap = document.getElementById('topSuppliersQuickChips');
+            if (chipsWrap) {
+                chipsWrap.innerHTML = sortedSuppliers.slice(0, 6).map(sp => {
+                    const isSelected = select.value === sp;
+                    return `
+                        <button type="button" onclick="selectSupplierFilter('${escapeHtml(sp)}')"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition border
+                            ${isSelected
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border-indigo-200/80 dark:border-indigo-800 hover:bg-indigo-100'}">
+                            ${escapeHtml(sp)} (${counts[sp]})
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function handleSupplierQuickSearch(rawValue) {
+            const clean = normalizeText(rawValue);
+            const select = document.getElementById('filterSupplierName');
+            if (!clean) {
+                select.value = '';
+                currentPage = 1;
+                renderSamples();
+                return;
+            }
+            const exactMatch = Array.from(select.options).find(opt => opt.value === clean);
+            if (exactMatch) {
+                select.value = clean;
+                currentPage = 1;
+                renderSamples();
+            } else {
+                document.getElementById('searchTextInput').value = clean;
+                currentPage = 1;
+                scheduleRenderSamples();
+            }
+        }
+
+        function populateMarketFilterSelect() {
+            const select = document.getElementById('filterMarketName');
+            const prevVal = select.value;
+            const counts = {};
+            samples.forEach(s => {
+                const m = normalizeText(s.market);
+                if (m) counts[m] = (counts[m] || 0) + 1;
+            });
+
+            const allMarkets = [...new Set([...marketsList, ...Object.keys(counts)])];
+            select.innerHTML = `<option value="">كل الأسواق (${allMarkets.length})</option>` +
+                allMarkets.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)} (${counts[m] || 0})</option>`).join('');
+            select.value = prevVal;
+        }
+
+        // =====================================================================
+        // 6. Add, Status Change, Edit & Delete Samples
+        // =====================================================================
+        function toggleEntryResultDateField() {
+            const status = document.querySelector('input[name="entryStatus"]:checked')?.value || 'pending';
+            const group = document.getElementById('entryResultDateGroup');
+            if (group) {
+                group.classList.toggle('hidden', status === 'pending');
+                if (status !== 'pending' && !document.getElementById('entryResultDate').value) {
+                    document.getElementById('entryResultDate').value = getTodayDateStr();
+                }
+            }
+        }
+
+        function toggleFormCollapse() {
+            formCollapsed = !formCollapsed;
+            const form = document.getElementById('sampleEntryForm');
+            const label = document.getElementById('formToggleLabel');
+            const icon = document.getElementById('formToggleIcon');
+            if (form) form.classList.toggle('hidden', formCollapsed);
+            if (label) label.textContent = formCollapsed ? 'إظهار النموذج' : 'إخفاء النموذج';
+            if (icon) icon.style.transform = formCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function handleSampleSubmit(event) {
+            event.preventDefault();
+
+            const market = normalizeText(document.getElementById('entryMarket').value);
+            const sampleName = normalizeText(document.getElementById('entrySampleName').value);
+            const primarySupplier = normalizeText(document.getElementById('entryPrimarySupplier').value);
+            const extraSuppliers = [...new Set(
+                Array.from(document.querySelectorAll('.extra-supplier-field'))
+                    .map(el => normalizeText(el.value))
+                    .filter(v => v && v !== primarySupplier)
+            )];
+            const pallets = collectFormPallets();
+            const sampleDate = document.getElementById('entrySampleDate').value || getTodayDateStr();
+            const status = document.querySelector('input[name="entryStatus"]:checked').value;
+            const resultDate = status !== 'pending'
+                ? (document.getElementById('entryResultDate').value || getTodayDateStr())
+                : null;
+            const notes = document.getElementById('entryNotes').value.trim();
+
+            if (!market || !sampleName || !primarySupplier || pallets.length === 0) {
+                showToast('يرجى إدخال اسم السوق، اسم العينة، المورد الأساسي، ورقم بالة واحد على الأقل', 'error');
+                return;
+            }
+
+            const isDuplicate = samples.some(s =>
+                s.sampleDate === sampleDate &&
+                normalizeText(s.market) === market &&
+                normalizeText(s.sampleName) === sampleName &&
+                normalizeText(s.primarySupplier) === primarySupplier &&
+                JSON.stringify(s.pallets || []) === JSON.stringify(pallets)
+            );
+            if (isDuplicate) {
+                showToast('تنبيه: هذه العينة بنفس السوق والاسم والمورد والبالتات والتاريخ مسجلة بالفعل', 'error');
+                return;
+            }
+
+            pushUnique(marketsList, market);
+            pushUnique(sampleNamesList, sampleName);
+            pushUnique(suppliersList, primarySupplier);
+            extraSuppliers.forEach(sp => pushUnique(suppliersList, sp));
+
+            const newRecord = {
+                id: 'SMP-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
+                market,
+                sampleName,
+                primarySupplier,
+                extraSuppliers,
+                pallets,
+                sampleDate,
+                status,
+                resultDate,
+                notes
+            };
+
+            samples.unshift(newRecord);
+            saveStore();
+            rebuildSuggestionsAndFilters();
+
+            // Clean reset of extra & pallet inputs
+            resetPalletBoxes(['']);
+            document.getElementById('extraSuppliersList').innerHTML = '';
+            document.getElementById('entryNotes').value = '';
+            document.querySelector('input[name="entryStatus"][value="pending"]').checked = true;
+            toggleEntryResultDateField();
+            refreshSupplierLiveFeedback();
+
+            currentPage = 1;
+            renderSamples();
+            showToast(`تم تسجيل "${sampleName}" (${pallets.length} بالتة) بنجاح`, 'success');
+        }
+
+        function promptStatusChange(sampleId, newStatus) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+
+            if (newStatus === 'pending') {
+                sample.status = 'pending';
+                sample.resultDate = null;
+                saveStore();
+                renderSamples();
+                showToast('تمت إعادة العينة إلى حالة: تحت الفحص', 'info');
+                return;
+            }
+
+            pendingResultStamp = { sampleId, status: newStatus };
+            const isPass = newStatus === 'passed';
+            document.getElementById('resultStampTitle').textContent = isPass
+                ? 'اعتماد العينة كـ: ناجح ✓'
+                : 'تسجيل العينة كـ: ساقط ✕';
+            document.getElementById('resultStampSubtitle').textContent =
+                `العينة: ${sample.sampleName} • المورد: ${sample.primarySupplier} • البالتات: ${(sample.pallets || []).join('، ')}`;
+            document.getElementById('resultStampDateInput').value = sample.resultDate || getTodayDateStr();
+
+            const confirmBtn = document.getElementById('confirmResultStampBtn');
+            confirmBtn.className = isPass
+                ? 'px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition'
+                : 'px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition';
+            confirmBtn.textContent = isPass ? 'حفظ كـ ناجح ✓' : 'حفظ كـ ساقط ✕';
+            confirmBtn.onclick = applyResultStamp;
+
+            const modal = document.getElementById('resultStampModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function applyResultStamp() {
+            const { sampleId, status } = pendingResultStamp;
+            const dateVal = document.getElementById('resultStampDateInput').value || getTodayDateStr();
+            const sample = samples.find(s => s.id === sampleId);
+            if (sample && status) {
+                sample.status = status;
+                sample.resultDate = dateVal;
+                saveStore();
+                renderSamples();
+                showToast(
+                    status === 'passed'
+                        ? `تم اعتماد العينة (ناجح ✓) بتاريخ ${dateVal}`
+                        : `تم تسجيل العينة (ساقط ✕) بتاريخ ${dateVal}`,
+                    status === 'passed' ? 'success' : 'error'
+                );
+            }
+            closeResultStampModal();
+        }
+
+        function closeResultStampModal() {
+            const modal = document.getElementById('resultStampModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingResultStamp = { sampleId: null, status: null };
+        }
+
+        function openEditSampleModal(sampleId) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+
+            document.getElementById('editSampleId').value = sample.id;
+            document.getElementById('editMarket').value = sample.market;
+            document.getElementById('editSampleName').value = sample.sampleName;
+            document.getElementById('editPrimarySupplier').value = sample.primarySupplier;
+            document.getElementById('editExtraSuppliers').value = (sample.extraSuppliers || []).join(' ، ');
+            document.getElementById('editPallets').value = (sample.pallets || []).join(' ، ');
+            document.getElementById('editStatus').value = sample.status;
+            document.getElementById('editSampleDate').value = sample.sampleDate;
+            document.getElementById('editResultDate').value = sample.resultDate || getTodayDateStr();
+            document.getElementById('editNotes').value = sample.notes || '';
+
+            toggleEditResultDateVisibility();
+
+            const modal = document.getElementById('editSampleModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function toggleEditResultDateVisibility() {
+            const status = document.getElementById('editStatus').value;
+            document.getElementById('editResultDateWrapper').classList.toggle('hidden', status === 'pending');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editSampleModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveEditedSample(event) {
+            event.preventDefault();
+            const id = document.getElementById('editSampleId').value;
+            const sample = samples.find(s => s.id === id);
+            if (!sample) return;
+
+            const market = normalizeText(document.getElementById('editMarket').value);
+            const sampleName = normalizeText(document.getElementById('editSampleName').value);
+            const primarySupplier = normalizeText(document.getElementById('editPrimarySupplier').value);
+            const extraSuppliers = [...new Set(
+                document.getElementById('editExtraSuppliers').value
+                    .split(/[,،+]+/)
+                    .map(normalizeText)
+                    .filter(v => v && v !== primarySupplier)
+            )];
+            const pallets = [...new Set(parsePalletString(document.getElementById('editPallets').value))];
+            const status = document.getElementById('editStatus').value;
+            const sampleDate = document.getElementById('editSampleDate').value;
+            const resultDate = status !== 'pending'
+                ? (document.getElementById('editResultDate').value || getTodayDateStr())
+                : null;
+            const notes = document.getElementById('editNotes').value.trim();
+
+            if (!market || !sampleName || !primarySupplier || pallets.length === 0 || !sampleDate) {
+                showToast('يرجى التأكد من ملء الحقول المطلوبة', 'error');
+                return;
+            }
+
+            sample.market = market;
+            sample.sampleName = sampleName;
+            sample.primarySupplier = primarySupplier;
+            sample.extraSuppliers = extraSuppliers;
+            sample.pallets = pallets;
+            sample.status = status;
+            sample.sampleDate = sampleDate;
+            sample.resultDate = resultDate;
+            sample.notes = notes;
+
+            pushUnique(marketsList, market);
+            pushUnique(sampleNamesList, sampleName);
+            pushUnique(suppliersList, primarySupplier);
+            extraSuppliers.forEach(sp => pushUnique(suppliersList, sp));
+
+            saveStore();
+            rebuildSuggestionsAndFilters();
+            renderSamples();
+            closeEditModal();
+            showToast('تم تحديث بيانات العينة بنجاح', 'success');
+        }
+
+        function deleteSampleRecord(sampleId) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+
+            openConfirmDialog(
+                'حذف العينة',
+                `هل تريد حذف عينة "${sample.sampleName}" الخاصة بالمورد "${sample.primarySupplier}"؟`,
+                () => {
+                    samples = samples.filter(s => s.id !== sampleId);
+                    saveStore();
+                    rebuildSuggestionsAndFilters();
+                    renderSamples();
+                    showToast('تم حذف العينة من السجل', 'info');
+                }
+            );
+        }
+
+        // =====================================================================
+        // 7. Filtering & Date Presets
+        // =====================================================================
+        function setStatusFilter(status) {
+            activeStatusFilter = status;
+            currentPage = 1;
+            document.querySelectorAll('.status-tab').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'shadow-2xs');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900');
+            });
+            const currentTab = document.getElementById(`filterTab-${status}`);
+            if (currentTab) {
+                currentTab.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900');
+                currentTab.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'shadow-2xs');
+            }
+            renderSamples();
+        }
+
+        function setDatePreset(preset, rerender = true) {
+            activeDatePreset = preset;
+            currentPage = 1;
+            document.querySelectorAll('.date-chip').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-2xs');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200');
+            });
+            const activeChip = document.getElementById(`dateChip-${preset}`);
+            if (activeChip) {
+                activeChip.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200');
+                activeChip.classList.add('bg-emerald-600', 'text-white', 'shadow-2xs');
+            }
+
+            const exactInp = document.getElementById('filterExactDate');
+            const fromInp = document.getElementById('filterDateFrom');
+            const toInp = document.getElementById('filterDateTo');
+            const today = getTodayDateStr();
+
+            if (exactInp && preset !== 'exact') exactInp.value = '';
+
+            if (preset === 'all') {
+                fromInp.value = '';
+                toInp.value = '';
+            } else if (preset === 'today') {
+                fromInp.value = today;
+                toInp.value = today;
+            } else if (preset === '7days') {
+                fromInp.value = daysAgoDateStr(7);
+                toInp.value = today;
+            } else if (preset === '30days') {
+                fromInp.value = daysAgoDateStr(30);
+                toInp.value = today;
+            } else if (preset === 'delayed7') {
+                fromInp.value = '';
+                toInp.value = '';
+            }
+
+            if (rerender) renderSamples();
+        }
+
+        function onExactDateChange() {
+            const val = document.getElementById('filterExactDate').value;
+            currentPage = 1;
+            if (!val) {
+                setDatePreset('all');
+                return;
+            }
+            activeDatePreset = 'exact';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.querySelectorAll('.date-chip').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-2xs');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            });
+            renderSamples();
+        }
+
+        function clearExactDate() {
+            document.getElementById('filterExactDate').value = '';
+            setDatePreset('all');
+        }
+
+        function onManualDateFilterChange() {
+            activeDatePreset = 'custom';
+            currentPage = 1;
+            const exactInp = document.getElementById('filterExactDate');
+            if (exactInp) exactInp.value = '';
+            document.querySelectorAll('.date-chip').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-2xs');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            });
+            renderSamples();
+        }
+
+        function scheduleRenderSamples() {
+            currentPage = 1;
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                renderSamples();
+            }, 90);
+        }
+
+        function selectSupplierFilter(supplierName) {
+            const clean = normalizeText(supplierName);
+            const sel = document.getElementById('filterSupplierName');
+            const quickInp = document.getElementById('supplierFilterQuickSearch');
+            sel.value = clean;
+            if (quickInp) quickInp.value = clean;
+            currentPage = 1;
+            renderSamples();
+            sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function clearSupplierFilter() {
+            document.getElementById('filterSupplierName').value = '';
+            const quickInp = document.getElementById('supplierFilterQuickSearch');
+            if (quickInp) quickInp.value = '';
+            currentPage = 1;
+            renderSamples();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchTextInput').value = '';
+            document.getElementById('filterSampleName').value = '';
+            document.getElementById('filterSupplierName').value = '';
+            const quickInp = document.getElementById('supplierFilterQuickSearch');
+            if (quickInp) quickInp.value = '';
+            document.getElementById('filterMarketName').value = '';
+            const exactInp = document.getElementById('filterExactDate');
+            if (exactInp) exactInp.value = '';
+            currentPage = 1;
+            setDatePreset('all', false);
+            setStatusFilter('all');
+            showToast('تمت إعادة ضبط جميع الفلاتر', 'info');
+        }
+
+        function changePage(delta) {
+            currentPage = Math.max(1, currentPage + delta);
+            renderSamples();
+            document.getElementById('samplesGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function getFilteredSamples() {
+            const q = document.getElementById('searchTextInput').value.trim().toLowerCase();
+            const sampleFilter = document.getElementById('filterSampleName').value;
+            const supplierFilter = document.getElementById('filterSupplierName').value;
+            const marketFilter = document.getElementById('filterMarketName').value;
+            const exactDate = document.getElementById('filterExactDate')?.value || '';
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            const today = getTodayDateStr();
+
+            return samples.filter(item => {
+                if (activeStatusFilter !== 'all' && item.status !== activeStatusFilter) return false;
+                if (sampleFilter && normalizeText(item.sampleName) !== sampleFilter) return false;
+                if (supplierFilter && !getAllSuppliersForSample(item).includes(supplierFilter)) return false;
+                if (marketFilter && normalizeText(item.market) !== marketFilter) return false;
+
+                if (exactDate && item.sampleDate !== exactDate && item.resultDate !== exactDate) return false;
+                if (dateFrom && item.sampleDate < dateFrom) return false;
+                if (dateTo && item.sampleDate > dateTo) return false;
+
+                if (activeDatePreset === 'delayed7') {
+                    const elapsed = calcDaysDiff(item.sampleDate, today);
+                    if (item.status !== 'pending' || elapsed < 7) return false;
+                }
+
+                if (q) {
+                    const statusArabic = item.status === 'passed' ? 'ناجح' : item.status === 'failed' ? 'ساقط' : 'تحت الفحص';
+                    const hay = [
+                        item.sampleName,
+                        item.market,
+                        item.sampleDate || '',
+                        item.resultDate || '',
+                        statusArabic,
+                        ...getAllSuppliersForSample(item),
+                        ...(item.pallets || []),
+                        item.notes || ''
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        // =====================================================================
+        // 8. Rendering KPIs & Sample Cards
+        // =====================================================================
+        function calcDaysDiff(startStr, endStr) {
+            if (!startStr || !endStr) return 0;
+            const a = new Date(startStr);
+            const b = new Date(endStr);
+            a.setHours(0, 0, 0, 0);
+            b.setHours(0, 0, 0, 0);
+            return Math.max(0, Math.floor((b - a) / (1000 * 60 * 60 * 24)));
+        }
+
+        function formatDaysText(days) {
+            if (days === 0) return 'اليوم';
+            if (days === 1) return 'يوم واحد';
+            if (days === 2) return 'يومان';
+            if (days <= 10) return `${days} أيام`;
+            return `${days} يوم`;
+        }
+
+        function renderSamples() {
+            const filtered = getFilteredSamples();
+            const supplierCounts = computeSupplierCounts();
+            const today = getTodayDateStr();
+
+            const totalAll = samples.length;
+            const pendingAll = samples.filter(s => s.status === 'pending').length;
+            const passedAll = samples.filter(s => s.status === 'passed').length;
+            const failedAll = samples.filter(s => s.status === 'failed').length;
+
+            document.getElementById('tabCount-all').textContent = totalAll;
+            document.getElementById('tabCount-pending').textContent = pendingAll;
+            document.getElementById('tabCount-passed').textContent = passedAll;
+            document.getElementById('tabCount-failed').textContent = failedAll;
+
+            document.getElementById('excelPassedCount').textContent = passedAll;
+            document.getElementById('excelFailedCount').textContent = failedAll;
+            document.getElementById('excelFilteredCount').textContent = filtered.length;
+
+            const fTotal = filtered.length;
+            const fPending = filtered.filter(s => s.status === 'pending').length;
+            const fPassed = filtered.filter(s => s.status === 'passed').length;
+            const fFailed = filtered.filter(s => s.status === 'failed').length;
+
+            const pct = (n) => (fTotal > 0 ? `${Math.round((n / fTotal) * 100)}%` : '0%');
+            const judged = fPassed + fFailed;
+            const passRate = judged > 0 ? `${Math.round((fPassed / judged) * 100)}%` : '0%';
+
+            document.getElementById('kpiTotal').textContent = fTotal;
+            document.getElementById('kpiFilteredNote').textContent = fTotal !== totalAll ? `من ${totalAll}` : '';
+            document.getElementById('kpiPending').textContent = fPending;
+            document.getElementById('kpiPendingPct').textContent = pct(fPending);
+            document.getElementById('kpiPassed').textContent = fPassed;
+            document.getElementById('kpiPassedPct').textContent = pct(fPassed);
+            document.getElementById('kpiFailed').textContent = fFailed;
+            document.getElementById('kpiFailedPct').textContent = pct(fFailed);
+            document.getElementById('kpiPassRate').textContent = passRate;
+
+            const hasFilters =
+                activeStatusFilter !== 'all' ||
+                activeDatePreset !== 'all' ||
+                document.getElementById('searchTextInput').value.trim() !== '' ||
+                document.getElementById('filterSampleName').value !== '' ||
+                document.getElementById('filterSupplierName').value !== '' ||
+                document.getElementById('filterMarketName').value !== '' ||
+                (document.getElementById('filterExactDate')?.value || '') !== '' ||
+                document.getElementById('filterDateFrom').value !== '' ||
+                document.getElementById('filterDateTo').value !== '';
+            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasFilters);
+
+            const selectedSupplier = document.getElementById('filterSupplierName').value;
+            const banner = document.getElementById('supplierHighlightBanner');
+            if (selectedSupplier) {
+                const supSamples = samples.filter(s => getAllSuppliersForSample(s).includes(selectedSupplier));
+                const sPass = supSamples.filter(s => s.status === 'passed').length;
+                const sFail = supSamples.filter(s => s.status === 'failed').length;
+                const sPend = supSamples.filter(s => s.status === 'pending').length;
+                document.getElementById('supplierHighlightDetails').innerHTML = `
+                    ${escapeHtml(selectedSupplier)} — إجمالي العينات: <span class="text-indigo-700 dark:text-indigo-300">${supSamples.length}</span>
+                    (<span class="text-emerald-600">ناجح ${sPass}</span> •
+                     <span class="text-rose-600">ساقط ${sFail}</span> •
+                     <span class="text-amber-600">تحت الفحص ${sPend}</span>)
+                `;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const grid = document.getElementById('samplesGrid');
+            const emptyState = document.getElementById('emptySamplesState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                document.getElementById('paginationBar').classList.add('hidden');
+                document.getElementById('resultsRangeInfo').innerHTML = '<span>عرض 0 من 0 عينة</span>';
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const pageSizeVal = document.getElementById('pageSizeSelect')?.value || '24';
+            const pageSize = pageSizeVal === 'all' ? filtered.length : Math.max(1, parseInt(pageSizeVal, 10));
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = Math.min(filtered.length, startIdx + pageSize);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            document.getElementById('resultsRangeInfo').innerHTML = `
+                <span>عرض <strong>${startIdx + 1} - ${endIdx}</strong> من أصل <strong class="text-emerald-700 dark:text-emerald-400">${filtered.length}</strong> عينة</span>
+            `;
+
+            const paginationBar = document.getElementById('paginationBar');
+            if (totalPages > 1) {
+                paginationBar.classList.remove('hidden');
+                document.getElementById('pageIndicatorText').textContent = `صفحة ${currentPage} من ${totalPages}`;
+                document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+                document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+            } else {
+                paginationBar.classList.add('hidden');
+            }
+
+            grid.innerHTML = pageItems.map(item => {
+                const allSups = getAllSuppliersForSample(item);
+                const elapsedDays = item.status === 'pending'
+                    ? calcDaysDiff(item.sampleDate, today)
+                    : calcDaysDiff(item.sampleDate, item.resultDate || today);
+                const elapsedText = formatDaysText(elapsedDays);
+
+                let accentBar = 'bg-amber-500';
+                let borderClass = 'border-amber-200/90 dark:border-amber-900/60';
+                let statusBadge = `
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+                        تحت الفحص
+                    </span>
+                `;
+
+                if (item.status === 'passed') {
+                    accentBar = 'bg-emerald-600';
+                    borderClass = 'border-emerald-200/90 dark:border-emerald-900/60';
+                    statusBadge = `
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            ناجح ✓
+                        </span>
+                    `;
+                } else if (item.status === 'failed') {
+                    accentBar = 'bg-rose-600';
+                    borderClass = 'border-rose-200/90 dark:border-rose-900/60';
+                    statusBadge = `
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                            ساقط ✕
+                        </span>
+                    `;
+                }
+
+                const supplierBadgesHtml = allSups.map((supName, idx) => {
+                    const totalForSup = supplierCounts[supName] || 1;
+                    const isRepeat = totalForSup > 1;
+                    const roleTag = idx === 0 ? 'أساسي' : 'إضافي';
+
+                    return `
+                        <div class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-extrabold border transition
+                            ${isRepeat
+                                ? 'bg-indigo-50/90 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">
+                            <button type="button" onclick="selectSupplierFilter('${escapeHtml(supName)}')"
+                                title="فلترة حسب هذا المورد"
+                                class="hover:underline text-right">
+                                ${escapeHtml(supName)}
+                            </button>
+                            <span class="text-[10px] opacity-75 font-bold">(${roleTag})</span>
+                            ${isRepeat ? `
+                                <button type="button" onclick="openSupplierHistoryModal('${escapeHtml(supName)}')"
+                                    title="مورد متكرر - اضغط لعرض سجل المورد"
+                                    class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black hover:bg-indigo-700 transition">
+                                    مورد متكرر • ${totalForSup} عينات
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                const palletsChipsHtml = (item.pallets || []).map(pal => `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-black bg-slate-900 dark:bg-slate-800 text-white border border-slate-700">
+                        #${escapeHtml(pal)}
+                    </span>
+                `).join('');
+
+                return `
+                    <article class="bg-white dark:bg-slate-900 rounded-2xl border ${borderClass} shadow-card overflow-hidden flex flex-col justify-between animate-card">
+                        <div>
+                            <div class="h-1.5 w-full ${accentBar}"></div>
+                            <div class="p-4 sm:p-5 space-y-3.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1 text-xs font-extrabold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800 px-2.5 py-1 rounded-lg">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                        ${escapeHtml(item.market)}
+                                    </span>
+                                    ${statusBadge}
+                                </div>
+
+                                <div>
+                                    <h3 class="text-lg font-black text-slate-900 dark:text-white leading-snug">
+                                        ${escapeHtml(item.sampleName)}
+                                    </h3>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <div class="text-[11px] font-extrabold text-slate-400">الموردين:</div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${supplierBadgesHtml}
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <div class="text-[11px] font-extrabold text-slate-400">أرقام البالتات (${(item.pallets || []).length}):</div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${palletsChipsHtml}
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                                    <div>
+                                        <span class="block text-[11px] font-bold text-slate-400">تاريخ السحب</span>
+                                        <span class="font-black text-slate-800 dark:text-slate-100">${escapeHtml(item.sampleDate)}</span>
+                                    </div>
+                                    <div class="border-r border-slate-200 dark:border-slate-700 pr-2.5">
+                                        <span class="block text-[11px] font-bold text-slate-400">
+                                            ${item.status === 'pending' ? 'مدة الانتظار' : 'تاريخ النتيجة'}
+                                        </span>
+                                        ${item.status !== 'pending' ? `
+                                            <div class="flex items-center gap-1">
+                                                <span class="font-black ${item.status === 'passed' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
+                                                    ${escapeHtml(item.resultDate || today)}
+                                                </span>
+                                                <button type="button" onclick="openEditSampleModal('${item.id}')" title="تعديل التاريخ يدوياً"
+                                                    class="text-slate-400 hover:text-emerald-600 p-0.5">
+                                                    <i data-lucide="calendar-cog" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-bold">بعد ${elapsedText}</span>
+                                        ` : `
+                                            <span class="font-black text-amber-700 dark:text-amber-400">${elapsedText}</span>
+                                        `}
+                                    </div>
+                                </div>
+
+                                ${item.notes ? `
+                                    <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-50/80 dark:bg-slate-800/40 px-3 py-2 rounded-xl border-r-2 border-emerald-500">
+                                        ${escapeHtml(item.notes)}
+                                    </p>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-3 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <button type="button" onclick="promptStatusChange('${item.id}', 'passed')"
+                                    class="flex-1 py-2 px-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1
+                                    ${item.status === 'passed'
+                                        ? 'bg-emerald-600 text-white shadow-2xs'
+                                        : 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-600 hover:text-white'}">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>ناجح ✓</span>
+                                </button>
+
+                                <button type="button" onclick="promptStatusChange('${item.id}', 'failed')"
+                                    class="flex-1 py-2 px-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1
+                                    ${item.status === 'failed'
+                                        ? 'bg-rose-600 text-white shadow-2xs'
+                                        : 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-600 hover:text-white'}">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    <span>ساقط ✕</span>
+                                </button>
+
+                                ${item.status !== 'pending' ? `
+                                    <button type="button" onclick="promptStatusChange('${item.id}', 'pending')" title="إعادة لتحت الفحص"
+                                        class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-600 transition">
+                                        <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <button type="button" onclick="openEditSampleModal('${item.id}')" title="تعديل العينة"
+                                class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+
+                            <button type="button" onclick="deleteSampleRecord('${item.id}')" title="حذف العينة"
+                                class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // 9. Modals: Supplier History & Saved Lists
+        // =====================================================================
+        function openSupplierHistoryModal(supplierName) {
+            const clean = normalizeText(supplierName);
+            const list = samples.filter(s => getAllSuppliersForSample(s).includes(clean));
+            const passC = list.filter(s => s.status === 'passed').length;
+            const failC = list.filter(s => s.status === 'failed').length;
+            const pendC = list.filter(s => s.status === 'pending').length;
+
+            document.getElementById('supplierHistoryTitle').textContent = `سجل المورد: ${clean}`;
+            document.getElementById('supplierHistoryMeta').textContent =
+                `إجمالي ${list.length} عينات • ناجح ${passC} • ساقط ${failC} • تحت الفحص ${pendC}`;
+
+            const statusMap = {
+                passed: '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">ناجح ✓</span>',
+                failed: '<span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">ساقط ✕</span>',
+                pending: '<span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">تحت الفحص</span>',
+            };
+
+            document.getElementById('supplierHistoryBody').innerHTML = list.map(s => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="space-y-1">
+                        <div class="font-black text-slate-900 dark:text-white">
+                            ${escapeHtml(s.sampleName)}
+                            <span class="text-xs font-bold text-slate-500 mr-1">(${escapeHtml(s.market)})</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            بالتات: ${(s.pallets || []).join('، ')} • سحب: ${s.sampleDate} ${s.resultDate ? `• نتيجة: ${s.resultDate}` : ''}
+                        </div>
+                    </div>
+                    <div class="shrink-0">${statusMap[s.status] || ''}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('supplierHistoryFilterBtn').onclick = () => {
+                closeSupplierHistoryModal();
+                selectSupplierFilter(clean);
+            };
+
+            const modal = document.getElementById('supplierHistoryModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSupplierHistoryModal() {
+            const modal = document.getElementById('supplierHistoryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openListsModal() {
+            renderSavedChipsGroup('savedMarketsChips', marketsList, 'market');
+            renderSavedChipsGroup('savedSampleNamesChips', sampleNamesList, 'sampleName');
+            renderSavedChipsGroup('savedSuppliersChips', suppliersList, 'supplier');
+            const modal = document.getElementById('savedListsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeListsModal() {
+            const modal = document.getElementById('savedListsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderSavedChipsGroup(containerId, arr, groupType) {
+            const container = document.getElementById(containerId);
+            if (!arr.length) {
+                container.innerHTML = `<span class="text-xs text-slate-400">لا توجد عناصر محفوظة</span>`;
+                return;
+            }
+            container.innerHTML = arr.map((val, idx) => `
+                <span class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold px-3 py-1.5 rounded-xl">
+                    <span>${escapeHtml(val)}</span>
+                    <button type="button" onclick="deleteSavedChip('${groupType}', ${idx})" class="text-slate-400 hover:text-rose-600">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        function deleteSavedChip(groupType, idx) {
+            if (groupType === 'market') marketsList.splice(idx, 1);
+            if (groupType === 'sampleName') sampleNamesList.splice(idx, 1);
+            if (groupType === 'supplier') suppliersList.splice(idx, 1);
+            saveStore();
+            rebuildSuggestionsAndFilters();
+            openListsModal();
+        }
+
+        // =====================================================================
+        // 10. Excel Export & WhatsApp Share
+        // =====================================================================
+        function exportExcel(mode) {
+            let rows = [];
+            let heading = 'كشف عينات الجودة - شركة الرائد';
+            let filenamePrefix = 'كشف_عينات_شركة_الرائد';
+            let bannerColor = '#047857';
+
+            if (mode === 'passed') {
+                rows = samples.filter(s => s.status === 'passed');
+                heading = 'كشف العينات الناجحة (المعتمدة) - شركة الرائد';
+                filenamePrefix = 'العينات_الناجحة_شركة_الرائد';
+                bannerColor = '#047857';
+            } else if (mode === 'failed') {
+                rows = samples.filter(s => s.status === 'failed');
+                heading = 'كشف العينات الساقطة (المرفوضة) - شركة الرائد';
+                filenamePrefix = 'العينات_الساقطة_شركة_الرائد';
+                bannerColor = '#be123c';
+            } else {
+                rows = getFilteredSamples();
+                heading = 'كشف عينات الجودة (الكل / المعروض) - شركة الرائد';
+                filenamePrefix = 'كشف_العينات_شركة_الرائد';
+                bannerColor = '#0f172a';
+            }
+
+            if (rows.length === 0) {
+                showToast('لا توجد عينات مطابقة للتصدير في هذا الكشف', 'error');
+                return;
+            }
+
+            const supplierCounts = computeSupplierCounts();
+            const today = getTodayDateStr();
+            const statusLabels = {
+                pending: 'تحت الفحص',
+                passed: 'ناجح ✓',
+                failed: 'ساقط ✕'
+            };
+
+            const bodyRows = rows.map((s, index) => {
+                const allSups = getAllSuppliersForSample(s);
+                const primary = allSups[0] || '-';
+                const extras = allSups.slice(1).join(' ، ') || '-';
+                const repeatInfo = allSups.map(sp => `${sp} (${supplierCounts[sp] || 1})`).join(' | ');
+                const palletsStr = (s.pallets || []).join(' ، ') || '-';
+
+                let cellStyle = 'background:#fef3c7;color:#92400e;font-weight:bold;';
+                if (s.status === 'passed') cellStyle = 'background:#d1fae5;color:#065f46;font-weight:bold;';
+                if (s.status === 'failed') cellStyle = 'background:#ffe4e6;color:#9f1239;font-weight:bold;';
+
+                return `
+                    <tr>
+                        <td style="text-align:center;">${index + 1}</td>
+                        <td style="text-align:center;">${escapeHtml(s.sampleDate)}</td>
+                        <td style="text-align:center;">${escapeHtml(s.market)}</td>
+                        <td style="font-weight:bold;">${escapeHtml(s.sampleName)}</td>
+                        <td style="font-weight:bold;">${escapeHtml(primary)}</td>
+                        <td>${escapeHtml(extras)}</td>
+                        <td>${escapeHtml(repeatInfo)}</td>
+                        <td style="text-align:center;font-weight:bold;">${escapeHtml(palletsStr)}</td>
+                        <td style="text-align:center;${cellStyle}">${statusLabels[s.status] || s.status}</td>
+                        <td style="text-align:center;">${s.resultDate ? escapeHtml(s.resultDate) : '-'}</td>
+                        <td>${escapeHtml(s.notes || '-')}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const htmlDoc = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:x="urn:schemas-microsoft-com:office:excel"
+                      xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        body { font-family: 'Cairo', 'Tahoma', Arial, sans-serif; direction: rtl; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 13px; }
+                        th { background: ${bannerColor}; color: #ffffff; font-weight: bold; text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <table>
+                        <tr>
+                            <td colspan="11" style="background:${bannerColor};color:#ffffff;font-size:17px;font-weight:bold;text-align:center;padding:12px;">
+                                ${escapeHtml(heading)}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="background:#f1f5f9;font-weight:bold;">تاريخ التصدير: ${today}</td>
+                            <td colspan="5" style="background:#f1f5f9;font-weight:bold;text-align:left;">عدد العينات: ${rows.length}</td>
+                        </tr>
+                        <tr>
+                            <th>م</th>
+                            <th>تاريخ السحب</th>
+                            <th>اسم السوق</th>
+                            <th>اسم العينة</th>
+                            <th>المورد الأساسي</th>
+                            <th>الموردين الإضافيين</th>
+                            <th>تكرار الموردين</th>
+                            <th>أرقام البالتات</th>
+                            <th>الحالة</th>
+                            <th>تاريخ النتيجة</th>
+                            <th>ملاحظات</th>
+                        </tr>
+                        ${bodyRows}
+                        <tr>
+                            <td colspan="11" style="background:#fefce8;color:#78350f;font-weight:bold;text-align:center;padding:10px;">
+                                شركة الرائد - نظام متابعة وإدارة عينات الجودة • تطوير وتصميم: المهندس حسين
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\uFEFF' + htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filenamePrefix}_${today}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`تم تصدير ${rows.length} عينة إلى ملف Excel`, 'success');
+        }
+
+        function shareCurrentSummaryWhatsapp() {
+            const list = getFilteredSamples();
+            const passC = list.filter(s => s.status === 'passed').length;
+            const failC = list.filter(s => s.status === 'failed').length;
+            const pendC = list.filter(s => s.status === 'pending').length;
+            const selectedSup = document.getElementById('filterSupplierName').value;
+            const titleLine = selectedSup ? `المورد: ${selectedSup}` : 'كشف عينات الجودة';
+
+            const lines = [
+                `*شركة الرائد - ${titleLine}*`,
+                `إجمالي العينات: ${list.length}`,
+                `ناجح ✓: ${passC} | ساقط ✕: ${failC} | تحت الفحص: ${pendC}`,
+                `تاريخ التقرير: ${getTodayDateStr()}`,
+                `تطوير وتصميم: المهندس حسين`
+            ];
+            const url = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        // =====================================================================
+        // 11. Seed / Clear / Confirm / Toast Helpers
+        // =====================================================================
+        function seedThousandSupplierSamples() {
+            openConfirmDialog(
+                'اختبار 1,000 عينة لمورد واحد',
+                'سيتم إنشاء 1,000 عينة مرتبطة بمورد واحد ("مزارع النيل الزراعية") لتجربة سرعة البحث والفلترة والتنقل بين الصفحات.',
+                () => {
+                    const supName = 'مزارع النيل الزراعية';
+                    pushUnique(suppliersList, supName);
+                    const batch = [];
+                    for (let i = 1000; i >= 1; i--) {
+                        const mod = i % 10;
+                        const status = mod < 6 ? 'passed' : mod < 8 ? 'failed' : 'pending';
+                        const sDate = daysAgoDateStr((i % 45) + 1);
+                        batch.push({
+                            id: `SMP-1K-${i}-${Date.now().toString().slice(-4)}`,
+                            market: marketsList[i % marketsList.length] || 'سوق العبور',
+                            sampleName: sampleNamesList[i % sampleNamesList.length] || 'برتقال فالنسيا',
+                            primarySupplier: supName,
+                            extraSuppliers: [],
+                            pallets: [String(1000 + i), String(2000 + i)],
+                            sampleDate: sDate,
+                            status,
+                            resultDate: status !== 'pending' ? getTodayDateStr() : null,
+                            notes: `عينة رقم ${i} ضمن سجل المورد`
+                        });
+                    }
+                    samples = [...batch, ...samples];
+                    saveStore();
+                    rebuildSuggestionsAndFilters();
+                    selectSupplierFilter(supName);
+                    showToast('تمت إضافة 1,000 عينة بنجاح وتفعيل فلتر المورد', 'success');
+                }
+            );
+        }
+
+        function restoreSampleSeedData() {
+            openConfirmDialog(
+                'إضافة عينات تجريبية إضافية',
+                'سيتم إضافة مجموعة عينات تجريبية توضح الموردين المتكررين والبالتات المتعددة وحالات الفحص المختلفة إلى السجل الحالي.',
+                () => {
+                    const extraSeed = createSeedSamples().map((s, i) => ({
+                        ...s,
+                        id: 'SMP-SEED-' + Date.now().toString().slice(-5) + '-' + i
+                    }));
+                    samples = [...extraSeed, ...samples];
+                    saveStore();
+                    rebuildSuggestionsAndFilters();
+                    renderSamples();
+                    showToast('تمت إضافة العينات التجريبية بنجاح', 'success');
+                }
+            );
+        }
+
+        function clearAllStoredSamples() {
+            openConfirmDialog(
+                'مسح جميع العينات المسجلة',
+                'سيتم حذف جميع العينات المسجلة حالياً مع الإبقاء على القوائم المحفوظة للأسواق والأصناف والموردين.',
+                () => {
+                    samples = [];
+                    saveStore();
+                    rebuildSuggestionsAndFilters();
+                    renderSamples();
+                    showToast('تم مسح جميع العينات المسجلة', 'info');
+                }
+            );
+        }
+
+        function openConfirmDialog(title, text, onOk) {
+            document.getElementById('confirmDialogTitle').textContent = title;
+            document.getElementById('confirmDialogText').textContent = text;
+            confirmCallback = onOk;
+            const dlg = document.getElementById('confirmDialog');
+            dlg.classList.remove('hidden');
+            dlg.classList.add('flex');
+            document.getElementById('confirmDialogOkBtn').onclick = () => {
+                if (confirmCallback) confirmCallback();
+                closeConfirmDialog();
+            };
+        }
+
+        function closeConfirmDialog() {
+            const dlg = document.getElementById('confirmDialog');
+            dlg.classList.add('hidden');
+            dlg.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const palette = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-700 text-white border-rose-300',
+                info: 'bg-slate-800 text-white border-indigo-400'
+            };
+            el.className = `${palette[type] || palette.success} border-r-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold animate-card pointer-events-auto`;
+            el.textContent = message;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-6px)';
+                el.style.transition = 'all 0.2s ease';
+                setTimeout(() => el.remove(), 220);
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+    </script>
+</body>
+</html>
